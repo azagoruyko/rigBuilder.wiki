@@ -68,7 +68,7 @@ In addition, several predefined variables and functions are available:
 
 Use `widgets.py/WidgetsAPI` variable to add custom widgets functions.
 
-## Modules
+## Runtime modules
 Modules can be created in scripts during their evaluation with `Module` class.
 ```python
 mleg = Module("biped/leg") # can be absolute/relative path or uid
