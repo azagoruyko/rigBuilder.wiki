@@ -87,6 +87,20 @@ p.child("someChild").attr.name.set("arm")
 ```
 So `@` notation is actually a shortcut for `module.attr.your_attr` set and get functions.
 
+## In-memory data
+Sometime you want to keep some data between run sessions or transfer non-json data between modules.
+For this purpose you can use `Module.glob` dictionary variable like this.
+
+```python
+module.glob.someData = SomeComplexObject()
+
+if not module.glob.otherVar: # set None if not found
+   warning("Cannot find otherVar")
+   exit() # terminate the current module
+```
+
+Every module has the same `glob` so it works as a global variable for all modules.
+
 ## Custom widget
 Currently a lot of widgets available for your attributes.
 
