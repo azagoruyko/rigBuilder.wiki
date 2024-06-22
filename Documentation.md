@@ -61,10 +61,11 @@ In addition, several predefined variables and functions are available:
 | -- | -- |
 | `module` | Current module accessor |
 | `Module` | Runtime module creator |
-|`copyJson` (function) |	Fast copy json-compatible data |
-|`error`/`warning` (function) |	Error/warning in log |
-|`evaluateBezierCurve` (function) |	For curve widget. Evaluate point on bezier f(@curve, param) => [x, y] |
-|`evaluateBezierCurveFromX` (function) |	For curve widget. Find such point P(x, y), that P.x = param, f(@curve, param) => [x, y] |
+|`copyJson` |	Fast copy json-compatible data |
+|`error`/`warning`  |	Error/warning in log |
+| `exit` | Exit the currently executing module |
+|`evaluateBezierCurve` |	For curve widget. Evaluate point on bezier f(@curve, param) => [x, y] |
+|`evaluateBezierCurveFromX`  |	For curve widget. Find such point P(x, y), that P.x = param, f(@curve, param) => [x, y] |
 
 Use `widgets.py/WidgetsAPI` variable to add custom widgets functions.
 
@@ -79,13 +80,25 @@ mleg.run()
 # setting attributes can be even simpler
 mleg.attr.name = "l_leg"
 ```
-You can also access the current executing module with `module` variable.
+You can also access the currently executing module with `module` variable.
 ```python
 p = module.parent()
 p.attr.input.set(5)
 p.child("someChild").attr.name.set("arm")
 ```
 So `@` notation is actually a shortcut for `module.attr.your_attr` set and get functions.
+
+Runtime modules have the following functions.
+| Function| Description |
+| -- | -- |
+|`child` | Get a child either by its index or name |
+|`children` | Get children as list|
+|`mute/unmute/muted` | Muted modules are not executed indirectly (only by Run button or with `Module.run`) |
+| `name` | Get the module's name |
+| `parent` | Get a parent module |
+| `path` |  Get a path, aka `/root/child/other/.../currentModule`|
+| `run` | Execute the module |
+| `glob` | See below |
 
 ## In-memory data
 Sometime you want to keep some data between run sessions or transfer non-json data between modules.
