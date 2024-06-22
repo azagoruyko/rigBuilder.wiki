@@ -62,8 +62,9 @@ In addition, several predefined variables and functions are available:
 | `module` | Current module accessor |
 | `Module` | Runtime module creator |
 |`copyJson` |	Fast copy json-compatible data |
-|`error`/`warning`  |	Error/warning in log |
+|`error`,`warning`  |	Error/warning in log |
 | `exit` | Exit the currently executing module |
+| `beginProgress, stepProgress, endProgress` | Can be used for long tasks to indicate their process|
 |`evaluateBezierCurve` |	For curve widget. Evaluate point on bezier f(@curve, param) => [x, y] |
 |`evaluateBezierCurveFromX`  |	For curve widget. Find such point P(x, y), that P.x = param, f(@curve, param) => [x, y] |
 
