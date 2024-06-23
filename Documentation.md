@@ -44,11 +44,13 @@ You can change the loading behavior in the Module Selector (when TAB pressed).
 ![rb2](https://user-images.githubusercontent.com/9614751/159116931-841fe887-438c-4110-bd41-ab9d4531c744.PNG)
 
 This approach allows you to work on modules (locally) and at the same time not have problems with existing modules on server.
+
+**The modules are identified by their uuid, so you can place the files as you want and even rename them. Just make sure you don't change uuid, otherwise you may lose references.**
   
 ## Connections
 Module attributes can be connected to each other. You can connect either to the parent attributes or the neighbor modules' attributes in any nesting. 
 Thus, any parent module can always be considered completely independent (since no child can communicate with attributes above the parent). 
-Only attributes with the same widget type can be connected. Connections are bidirectional - you can change either end of the connection.
+Only attributes with the same widget type can be connected. Connections are bidirectional, so you can change either end of the connection.
 
 ## Representation of the module
 ![module representation](https://user-images.githubusercontent.com/9614751/187194450-2c509e82-cb81-444d-b449-ed976985c654.png)
@@ -62,13 +64,14 @@ In addition, several predefined variables and functions are available:
 | `module` | Current module accessor |
 | `Module` | Runtime module creator |
 |`copyJson` |	Fast copy json-compatible data |
-|`error`,`warning`  |	Error/warning in log |
+|`error/warning`  |	Error and warning in the log |
 | `exit` | Exit the currently executing module |
-| `beginProgress, stepProgress, endProgress` | Can be used for long tasks to indicate their process|
+| `beginProgress/stepProgress/endProgress` | Can be used for long tasks to indicate their progress |
 |`evaluateBezierCurve` |	For curve widget. Evaluate point on bezier f(@curve, param) => [x, y] |
 |`evaluateBezierCurveFromX`  |	For curve widget. Find such point P(x, y), that P.x = param, f(@curve, param) => [x, y] |
 
 Use `widgets.py/WidgetsAPI` variable to add custom widgets functions.
+Also check `modules/example.xml` module for basic functionality.
 
 ## Runtime modules
 Modules can be created in scripts during their evaluation with `Module` class.
@@ -114,6 +117,16 @@ if not module.glob.otherVar: # set None if not found
 ```
 
 Every module has the same `glob` so it works as a global variable for all modules.
+
+## Menu
+Here is a description of menu elements from the main window.
+| Item | Description |
+| -- |--|
+| `File->Save` | Save the module keeping its uuid |
+| `File->Save as`| Generate new uuid and save|
+| `Edit->Update`| Update the current module based on the reference schemes (see Reference above) |
+| `Edit->Send to server` | Move the module out of the local folder and place it inside the server folder keeping the relative path |
+| `Edit->Embed` | Remove the module's uuid, making it independent of any references. Update won't work anymore|
 
 ## Custom widget
 Currently a lot of widgets available for your attributes.
