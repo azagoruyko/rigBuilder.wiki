@@ -150,8 +150,8 @@ In `widgets.py` you need to register the name of the created widget in the `Temp
 Below is an example of custom checkBox widget. Notice the class name and the implementation of the two main methods `getJsonData` and `setJsonData`.
 ```python
 class CheckBoxTemplateWidget(TemplateWidget):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, **kwargs):
+        super(CheckBoxTemplateWidget, self).__init__(**kwargs)
 
         layout = QVBoxLayout()
         self.setLayout(layout)
