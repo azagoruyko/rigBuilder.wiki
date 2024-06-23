@@ -141,21 +141,21 @@ For this class, you need to implement two functions:
   
 * `setJsonData(data)`<br>
   The function should set the widget to match data.
-  By executing `setJsonData(getJsonData())` the widget must guarantee that the state will not change.
+  By executing `setJsonData(getJsonData())` the widget must guarantee that the state is not changed.
 
-Any changes in the state of the widget must be recorded by emitting `somethingChanged` signal of the base class. For example, `stateChanged`, `textChanged`, and other signals must call `self.somethingChanged.emit()`. Thus, working with the interface, the program receives all registered changes to the widget and saves the json state to the corresponding attribute of the module.
+Any changes in the state of the widget must emit `somethingChanged` signal of the base class. For example, `stateChanged`, `textChanged`, and other signals must call `self.somethingChanged.emit()`. Thus, working with the interface the tool receives all registered changes of the widget and saves the json state to the corresponding attribute of the module.
 
 In `widgets.py` you need to register the name of the created widget in the `TemplateWidgets` variable.
 
-Below is an example of a custom checkBox widget. Notice the class name and the implementation of the two main methods `getJsonData` and `setJsonData`.
+Below is an example of custom checkBox widget. Notice the class name and the implementation of the two main methods `getJsonData` and `setJsonData`.
 ```python
 class CheckBoxTemplateWidget(TemplateWidget):
-    def __init__(self, **kwargs):
-        super(CheckBoxTemplateWidget, self).__init__(**kwargs)
+    def __init__(self):
+        super().__init__()
 
         layout = QVBoxLayout()
         self.setLayout(layout)
-        layout.setContentsMargins(0, 0, 0, 0) 
+        layout.setMargin(0) 
 
         self.checkBox = QCheckBox()
         self.checkBox.stateChanged.connect(self.somethingChanged)
