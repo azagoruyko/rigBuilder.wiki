@@ -174,3 +174,6 @@ Each module can be run in a separate window.
 import rigBuilder
 rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
 ```
+## DCC adaptation
+Use the environment variable `RIG_BUILDER_DCC` to setup the corresponding DCC before running the tool. Now `maya` and `standalone` supported.
+Don't forget to implement DCC specific functions inside `widgets.py`.
