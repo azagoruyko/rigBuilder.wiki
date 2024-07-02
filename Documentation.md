@@ -63,6 +63,7 @@ In addition, several predefined variables and functions are available:
 | -- | -- |
 | `module` | Current module accessor |
 | `Module` | Runtime module creator |
+|`ch/chset` | Generic attribute accessors |
 |`copyJson` |	Fast copy json-compatible data |
 |`error/warning`  |	Error and warning in the log |
 | `exit` | Exit the currently executing module |
@@ -103,6 +104,16 @@ Runtime modules have the following functions.
 | `path` |  Get a path, aka `/root/child/other/.../currentModule`|
 | `run` | Execute the module |
 | `glob` | See below |
+
+## Generic attribute accessors
+You can use generic `ch` and `chset` functions for working with attributes. They support setting data keys as well as default values.
+```python
+v = ch("/input") # get the current module's input attribute
+chset("../out", v) # set the value to the parent's out attribute
+
+v = ch("/lst") # get list's items, default value
+chset("../child/combo", v, "items") # set comboBox's items key
+```
 
 ## In-memory data
 Sometime you want to keep some data between run sessions or transfer non-json data between modules.
