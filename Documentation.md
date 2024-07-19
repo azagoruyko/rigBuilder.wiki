@@ -1,7 +1,7 @@
 # Rig Builder
 Rig Builder is a flexible and extendable UI maker for your Python scripts. The tool can be used in any DCC which supports Qt.
 
-![rb](https://user-images.githubusercontent.com/9614751/163259226-61f06392-d2e4-4674-909d-7a8e8a4833a4.PNG)
+<img src="https://github.com/user-attachments/assets/e2bad3a6-24a1-4404-b8d5-d9e2f7203f20" width=1000>
 
 ## How to run
 Add *rigBuilder* folder to your script path and run the following:
@@ -41,7 +41,7 @@ By default, when a module with uuid is loading, it tries to update its own data 
                                               
 You can change the loading behavior in the Module Selector (when TAB pressed). 
 
-![rb2](https://user-images.githubusercontent.com/9614751/159116931-841fe887-438c-4110-bd41-ab9d4531c744.PNG)
+<img src="https://github.com/user-attachments/assets/bcde040f-c91e-4a30-bfc6-d1ab7c431261" width=400>
 
 This approach allows you to work on modules (locally) and at the same time not have problems with existing modules on server.
 
@@ -100,9 +100,10 @@ Runtime modules have the following functions.
 |`children` | Get children as list|
 |`mute/unmute/muted` | Muted modules are not executed indirectly (only by Run button or with `Module.run`) |
 | `name` | Get the module's name |
+| `ch/chset`| Attribute accessors for the module, see below |
 | `parent` | Get a parent module |
 | `path` |  Get a path, aka `/root/child/other/.../currentModule`|
-| `run` | Execute the module |
+| `run` | Execute the module, return its locals |
 | `glob` | See below |
 
 ## Generic attribute accessors
@@ -142,7 +143,7 @@ Here is a description of menu elements from the main window.
 ## Custom widget
 Currently a lot of widgets available for your attributes.
 
-![rb3](https://user-images.githubusercontent.com/9614751/159117051-dd100f67-8159-4fa2-8fae-eb1921a64bae.PNG)
+<img src="https://github.com/user-attachments/assets/335579ed-4bac-4673-b218-0b42da5ec12d" width=400>
 
 If you want to create new attribute widget, you need to define a class derived from `TemplateWidget` (defined in `widgets.py`).
 For this class, you need to implement two functions:
@@ -162,15 +163,18 @@ Below is an example of custom checkBox widget. Notice the class name and the imp
 ```python
 class CheckBoxTemplateWidget(TemplateWidget):
     def __init__(self, **kwargs):
-        super(CheckBoxTemplateWidget, self).__init__(**kwargs)
+        super().__init__(**kwargs)
 
         layout = QVBoxLayout()
         self.setLayout(layout)
-        layout.setMargin(0) 
+        layout.setContentsMargins(QMargins())
 
         self.checkBox = QCheckBox()
         self.checkBox.stateChanged.connect(self.somethingChanged)
         layout.addWidget(self.checkBox)
+    
+    def getDefaultData(self): # this can also be overridden to display generic value for this widget
+        return {"checked": False, "default": "checked"}
 
     def getJsonData(self):
         return {"checked": self.checkBox.isChecked(), "default": "checked"}
@@ -185,6 +189,11 @@ Each module can be run in a separate window.
 import rigBuilder
 rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
 ```
+`RigBuilderTool` supports the following keyword arguments.
+| Argument | Description |
+| -- |--|
+| `child` (int or str) | Selects the corresponding child by its name or index |
+| `size` (number or list[2]) | Set specific size for the tool window, otherwise the size is determined automatically |
 ## DCC adaptation
 Use the environment variable `RIG_BUILDER_DCC` to setup the corresponding DCC before running the tool. Now `maya` and `standalone` supported.
 Don't forget to implement DCC specific functions inside `widgets.py`.
