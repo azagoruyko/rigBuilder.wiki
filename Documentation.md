@@ -52,6 +52,25 @@ Module attributes can be connected to each other. You can connect either to the 
 Thus, any parent module can always be considered completely independent (since no child can communicate with attributes above the parent). 
 Only attributes with the same widget type can be connected. Connections are bidirectional, so you can change either end of the connection.
 
+## Expressions
+Each attribute can have a python expression attached to it, which is evaluated at the following steps.
+* When you click the module in the UI and the module is loading.
+* Just before the running of the module.
+
+To setup the expression click `Edit expression` in the attribute's context menu (its name).
+The following variables available within the expression.
+
+| Variable | Description |
+| -- | -- |
+| `module` | Current module accessor |
+|`ch` | Attribute accessor | 
+| `value` | Current value of the attribute, you should modify it in the script |
+| `data` | The attribute's full data, you can modify it directly |
+
+So, expressions can do anything you like: read other attributes, provide additional context for other widgets, etc.
+
+**Make sure that connections are always override the expression result in case you have both!**
+
 ## Representation of the module
 ![module representation](https://user-images.githubusercontent.com/9614751/187194450-2c509e82-cb81-444d-b449-ed976985c654.png)
 
