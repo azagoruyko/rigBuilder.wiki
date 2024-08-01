@@ -1,5 +1,11 @@
 # Rig Builder
-Rig Builder is a flexible and extendable UI maker for your Python scripts. The tool can be used in any DCC which supports Qt.
+
+<div>
+<img src="https://img.shields.io/github/v/release/azagoruyko/rigBuilder?logoColor=green&color=green"/>
+</div>
+<br>
+
+Rig Builder is a flexible and extendable UI maker for your Python scripts. The tool can be used in any DCC which supports Qt/Pyside.
 
 <img src="https://github.com/user-attachments/assets/e2bad3a6-24a1-4404-b8d5-d9e2f7203f20" width=1000>
 
@@ -48,28 +54,29 @@ This approach allows you to work on modules (locally) and at the same time not h
 **The modules are identified by their uuid, so you can place the files as you want and even rename them. Just make sure you don't change uuid, otherwise you may lose references.**
   
 ## Connections
-Module attributes can be connected to each other. You can connect either to the parent attributes or the neighbor modules' attributes in any nesting. 
+Attributes can be connected to each other. You can either connect to the parent attributes or the neighbor modules' attributes in any nesting. 
 Thus, any parent module can always be considered completely independent (since no child can communicate with attributes above the parent). 
 Only attributes with the same widget type can be connected. Connections are bidirectional, so you can change either end of the connection.
 
-## Expressions
-Each attribute can have a python expression attached to it, which is evaluated at the following steps.
-* When you click the module in the UI and the module is loading.
-* Just before the running of the module.
+<img src="https://github.com/user-attachments/assets/e821cc06-08f8-4c72-a509-3e11cc06c584" width="400"/>
 
-To setup the expression click `Edit expression` in the attribute's context menu (its name).
-The following variables available within the expression.
+## Expressions
+Each attribute can have a python expression attached to it, which is evaluated once the value of the attribute is requested.
+It can be user interactions, `ch` and `module.attr.someAttr.get` functions.
+
+To setup the expression click `Edit expression` in the attribute's context menu (right clicking its name).
+An expression can access all API available for the code, but on top it has the following important variables.
 
 | Variable | Description |
 | -- | -- |
-| `module` | Current module accessor |
-|`ch` | Attribute accessor | 
-| `value` | Current value of the attribute, you should modify it in the script |
+| `value` | Current value of the attribute, you should modify it in the script! |
 | `data` | The attribute's full data, you can modify it directly |
 
-So, expressions can do anything you like: read other attributes, provide additional context for other widgets, etc.
+Expressions can fully read and write other attributes, but make sure you avoid cycles.
 
-**Make sure that connections are always override the expression result in case you have both!**
+Moreover, **an attribute can have both an expression and a connection!** In this way, the connection is resolved first, then goes the expression evaluation!
+
+Expressions can greatly increase your tools' interactivity!
 
 ## Representation of the module
 ![module representation](https://user-images.githubusercontent.com/9614751/187194450-2c509e82-cb81-444d-b449-ed976985c654.png)
@@ -82,16 +89,21 @@ In addition, several predefined variables and functions are available:
 | -- | -- |
 | `module` | Current module accessor |
 | `Module` | Runtime module creator |
-|`ch/chset` | Generic attribute accessors |
-|`copyJson` |	Fast copy json-compatible data |
-|`error/warning`  |	Error and warning in the log |
+|`ch/chset/chdata` | Generic attribute accessors |
+|`copyJson` | Fast copy json-compatible data |
+|`error/warning`  | Error and warning in the log |
 | `exit` | Exit the currently executing module |
 | `beginProgress/stepProgress/endProgress` | Can be used for long tasks to indicate their progress |
-|`evaluateBezierCurve` |	For curve widget. Evaluate point on bezier f(@curve, param) => [x, y] |
-|`evaluateBezierCurveFromX`  |	For curve widget. Find such point P(x, y), that P.x = param, f(@curve, param) => [x, y] |
+|`curve_evaluateFromX` | For curve widget. Evaluate point on a bezier curve based on X coordinate |
+|`listBox_selected`  |	For listBox widget. Return selected items |
+| _A lot of others_ | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
 
-Use `widgets.py/WidgetsAPI` variable to add custom widgets functions.
-Also check `modules/example.xml` module for basic functionality.
+**Make sure, all the widget specific functions accept data for the first argument!**
+```python
+selected = listBox_selected(chdata("/someList"))
+p = curve_evaluate(data, 0.5) # if you write an expression for curve widget
+```
+Also check `modules/example.xml` module for the latest functionality.
 
 ## Runtime modules
 Modules can be created in scripts during their evaluation with `Module` class.
@@ -119,7 +131,7 @@ Runtime modules have the following functions.
 |`children` | Get children as list|
 |`mute/unmute/muted` | Muted modules are not executed indirectly (only by Run button or with `Module.run`) |
 | `name` | Get the module's name |
-| `ch/chset`| Attribute accessors for the module, see below |
+| `ch/chset/chdata`| Attribute accessors for the module, see below |
 | `parent` | Get a parent module |
 | `path` |  Get a path, aka `/root/child/other/.../currentModule`|
 | `run` | Execute the module, return its locals |
@@ -192,7 +204,7 @@ class CheckBoxTemplateWidget(TemplateWidget):
         self.checkBox.stateChanged.connect(self.somethingChanged)
         layout.addWidget(self.checkBox)
     
-    def getDefaultData(self): # this can also be overridden to display generic value for this widget
+    def getDefaultData(self): # this can also be overridden to display the generic value for this widget
         return {"checked": False, "default": "checked"}
 
     def getJsonData(self):
@@ -204,10 +216,16 @@ class CheckBoxTemplateWidget(TemplateWidget):
 
 ## Module as a tool
 Each module can be run in a separate window.
+
+<img src="https://github.com/user-attachments/assets/2f943b33-0d7b-4df5-af05-306b2b256387" width="300"/>
+
+Use _Copy tool code_ menu to copy to clipboard the tool code for your module.
+
 ```python
 import rigBuilder
 rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
 ```
+
 `RigBuilderTool` supports the following keyword arguments.
 | Argument | Description |
 | -- |--|
@@ -216,3 +234,6 @@ rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relat
 ## DCC adaptation
 Use the environment variable `RIG_BUILDER_DCC` to setup the corresponding DCC before running the tool. Now `maya` and `standalone` supported.
 Don't forget to implement DCC specific functions inside `widgets.py`.
+
+## Example
+It's highly recommended to take a look at `example.xml` module for basic functionality and understanding how Rig Builder works.
