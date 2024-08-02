@@ -1,7 +1,7 @@
 # Rig Builder
 
 <div>
-<img src="https://img.shields.io/github/v/tag/azagoruyko/rigBuilder?label=Current%20version"/>
+<img src="https://img.shields.io/github/v/tag/azagoruyko/rigBuilder?label=current%20version"/>
 <img src="https://img.shields.io/github/v/release/azagoruyko/rigBuilder?logoColor=green&color=green"/>
 </div>
 <br>
@@ -251,7 +251,8 @@ class CheckBoxTemplateWidget(TemplateWidget):
         return {"checked": self.checkBox.isChecked(), "default": "checked"}
 
     def setJsonData(self, value):
-        self.checkBox.setChecked(value["checked"])
+        with blockedWidgetContext(self.checkBox) as w: # to avoid cycles
+            w.setChecked(value["checked"])
 ```
 
 ## Tools
