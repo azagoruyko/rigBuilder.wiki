@@ -55,8 +55,10 @@ You can change the loading behavior in the Module Selector (when TAB pressed).
 
 This approach allows you to work on modules (locally) and at the same time not have problems with existing modules on server.
 
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **The modules are identified by their uuid, so you can place the files as you want and even rename them. Just make sure you don't change uuid, otherwise you may lose references.**
-  
+
+
 ## Connections
 Attributes can be connected to each other. You can either connect to the parent attributes or the neighbor modules' attributes in any nesting. 
 Thus, any parent module can always be considered completely independent (since no child can communicate with attributes above the parent). 
@@ -102,7 +104,9 @@ In addition, several predefined variables and functions are available:
 |`listBox_selected`  |	For listBox widget. Return selected items |
 | _A lot of others_ | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
 
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **Make sure, all the widget specific functions accept data for the first argument!**
+
 ```python
 selected = listBox_selected(chdata("/someList")) # widgets API requires data for the first argument
 p = curve_evaluateFromX(data, 0.5, epsilon=1e-5) # if you write an expression for curve widget
@@ -166,6 +170,21 @@ module.attr.someAttr.setData(data)
 
 Most of time you don't want to change the whole data directly, only the default value or the keys with `chset` function.
 
+## Behind the bar of Attribute functions
+All the above functions like `ch`, `chset` work internally with the mechanism called _push and pull_.
+
+Each time you set the attribute (any possible way), it pushes the data up to the next connected attribute. 
+So that's how the connection is implemented. 
+
+Each time your read the attribute it pulls the data from the connected attribute (recursively).
+
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
+**Only the default value is pushed and pulled!**
+
+This means that the behavior of each attribute (widget) is independent, but the default value can be connected.
+
+**Expressions are always evaluated during the pull process when the connection is resolved!**
+
 ## In-memory data
 Sometime you want to keep some data between run sessions or transfer non-json data between modules.
 For this purpose you can use `Module.glob` dictionary variable like this.
@@ -205,6 +224,7 @@ For this class, you need to implement two functions:
   The function should set the widget to match data.
   By executing `setJsonData(getJsonData())` the widget must guarantee that the state is not changed.
 
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 Any changes in the state of the widget must emit `somethingChanged` signal of the base class. For example, `stateChanged`, `textChanged`, and other signals must call `self.somethingChanged.emit()`. Thus, working with the interface the tool receives all registered changes of the widget and saves the json state to the corresponding attribute of the module.
 
 In `widgets.py` you need to register the name of the created widget in the `TemplateWidgets` variable.
