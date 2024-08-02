@@ -1,7 +1,7 @@
 # Rig Builder
 
 <div>
-<img src="https://img.shields.io/github/v/tag/azagoruyko/rigBuilder?label=current%20version"/>
+<img src="https://img.shields.io/github/v/tag/azagoruyko/rigBuilder?label=current"/>
 <img src="https://img.shields.io/github/v/release/azagoruyko/rigBuilder?logoColor=green&color=green"/>
 </div>
 <br>
