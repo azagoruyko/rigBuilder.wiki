@@ -28,15 +28,19 @@ The attributes store all the information about the corresponding widget. By tran
 Modules are launched sequentially from top to bottom in the hierarchy, starting from the current module. In the module code, its own attributes are available as variables with `@` prefix.
 
 There are three kinds of variables for each attribute:
-* Default value (`@`).<br>
+* **Default value** (`@`).<br>
   Attribute name prefixed with `@`: `@input`, `@curve`.<br> 
   This is the value the widget represents.
-* Full attribute data (`@_data`).<br>
+
+* **Full data** (`@_data`).<br>
   `@input_data`, `@curve_data`.<br>
   By changing this data, you can edit the behavior of the widget. 
-* Attribute value setting function (`@set`) <br>
+
+* **Setter function** (`@set`) <br>
   `@set_input(3)`, `@set_list([1,2,3,4])`<br>
-  This sets the default value of the attribute.
+  By default it sets the default value of the attribute.<br>
+  You can specify the second argument which is a data key to set.<br>
+  `@set_input("Click me", "buttonLabel")`<br>
 
 ## References
 When saved, the module contains all its children recursively, so it's safe to transfer the topmost module only. Each saved module has its own unique id (uuid), which is used in reference resolving when the module is loading. 
@@ -62,7 +66,7 @@ Only attributes with the same widget type can be connected. Connections are bidi
 
 ## Expressions
 Each attribute can have a python expression attached to it, which is evaluated once the value of the attribute is requested.
-It can be user interactions, `ch` and `module.attr.someAttr.get` functions.
+It can be user interactions, `ch/chdata`, `module.attr.someAttr.get/data` functions.
 
 To setup the expression click `Edit expression` in the attribute's context menu (right clicking its name).
 An expression can access all API available for the code, but on top it has the following important variables.
@@ -100,8 +104,8 @@ In addition, several predefined variables and functions are available:
 
 **Make sure, all the widget specific functions accept data for the first argument!**
 ```python
-selected = listBox_selected(chdata("/someList"))
-p = curve_evaluate(data, 0.5) # if you write an expression for curve widget
+selected = listBox_selected(chdata("/someList")) # widgets API requires data for the first argument
+p = curve_evaluateFromX(data, 0.5, epsilon=1e-5) # if you write an expression for curve widget
 ```
 Also check `modules/example.xml` module for the latest functionality.
 
@@ -115,6 +119,12 @@ mleg.run()
 
 # setting attributes can be even simpler
 mleg.attr.name = "l_leg"
+
+# also it's possible to set specific data keys
+mleg.attr.joints.set(["a", "b", "c"], "items") # update 'items' data key
+
+# get specific keys
+joints = mleg.attr.joints.get("items") # get 'items'
 ```
 You can also access the currently executing module with `module` variable.
 ```python
@@ -133,7 +143,7 @@ Runtime modules have the following functions.
 | `name` | Get the module's name |
 | `ch/chset/chdata`| Attribute accessors for the module, see below |
 | `parent` | Get a parent module |
-| `path` |  Get a path, aka `/root/child/other/.../currentModule`|
+| `path` |  Get a path, like `/root/child/other/.../currentModule`|
 | `run` | Execute the module, return its locals |
 | `glob` | See below |
 
@@ -146,6 +156,15 @@ chset("../out", v) # set the value to the parent's out attribute
 v = ch("/lst") # get list's items, default value
 chset("../child/combo", v, "items") # set comboBox's items key
 ```
+
+It's possible to read all attribute's data with `chdata` function or its equivalent `module.attr.someAttr.data` function.
+```python
+data = module.attr.someAttr.data()
+data["items"] = [1,2,3] # change data somehow
+module.attr.someAttr.setData(data)
+```
+
+Most of time you don't want to change the whole data directly, only the default value or the keys with `chset` function.
 
 ## In-memory data
 Sometime you want to keep some data between run sessions or transfer non-json data between modules.
@@ -214,8 +233,8 @@ class CheckBoxTemplateWidget(TemplateWidget):
         self.checkBox.setChecked(value["checked"])
 ```
 
-## Module as a tool
-Each module can be run in a separate window.
+## Tools
+Each module can be run in a separate window as a tool.
 
 <img src="https://github.com/user-attachments/assets/2f943b33-0d7b-4df5-af05-306b2b256387" width="300"/>
 
