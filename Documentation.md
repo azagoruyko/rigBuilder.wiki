@@ -176,7 +176,7 @@ Most of time you don't want to change the whole data directly, only the default 
 ## Behind the bar of Attribute functions
 All the above functions like `ch`, `chset` work internally with the mechanism called _push and pull_.
 
-Each time you set the attribute (any possible way), it pushes the data up to the next connected attribute. 
+Each time you set the attribute (any possible way), it pushes the data up to the next connected attribute (recursively). 
 So that's how the connection is implemented. 
 
 Each time your read the attribute it pulls the data from the connected attribute (recursively).
