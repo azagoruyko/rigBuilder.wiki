@@ -139,7 +139,7 @@ p.child("someChild").attr.name.set("arm")
 ```
 So `@` notation is actually a shortcut for `module.attr.your_attr` set and get functions.
 
-Runtime modules have the following functions.
+The following functions available for modules.
 | Function| Description |
 | -- | -- |
 |`child` | Get a child either by its index or name |
@@ -151,6 +151,8 @@ Runtime modules have the following functions.
 | `path` |  Get a path, like `/root/child/other/.../currentModule`|
 | `run` | Execute the module, return its locals |
 | `glob` | See below |
+
+For all the functions see `Module` and `Attribute` implementations inside `classes.py`.
 
 ## Generic attribute accessors
 You can use generic `ch` and `chset` functions for working with attributes. They support setting data keys as well as default values.
