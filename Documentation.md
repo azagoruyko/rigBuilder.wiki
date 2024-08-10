@@ -24,7 +24,7 @@ Modules can be hierarchically linked. Data is stored in attributes. Attribute is
 * Lists  -  `[This, list, [1,2,3]]`
 * Dictionaries  -  `{a: 1, b: 2, list:[1,2,3]}`
 
-The attributes store all the information about the corresponding widget. By transmitting such information, connections are implemented.
+The attributes store all the information about the corresponding widget. 
 
 Modules are launched sequentially from top to bottom in the hierarchy, starting from the current module. In the module code, its own attributes are available as variables with `@` prefix.
 
@@ -162,6 +162,8 @@ chset("../out", v) # set the value to the parent's out attribute
 
 v = ch("/lst") # get list's items, default value
 chset("../child/combo", v, "items") # set comboBox's items key
+
+combo = module.parent().ch("/child/combo") # ch/chset/chdata can be called from the module as well
 ```
 
 It's possible to read all attribute's data with `chdata` function or its equivalent `module.attr.someAttr.data` function.
@@ -243,7 +245,7 @@ class CheckBoxTemplateWidget(TemplateWidget):
         layout.setContentsMargins(QMargins())
 
         self.checkBox = QCheckBox()
-        self.checkBox.stateChanged.connect(self.somethingChanged)
+        self.checkBox.stateChanged.connect(lambda _=None: self.somethingChanged()) # stateChanged accepts a single argument, ignore it
         layout.addWidget(self.checkBox)
     
     def getDefaultData(self): # this can also be overridden to display the generic value for this widget
