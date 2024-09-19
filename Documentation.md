@@ -59,6 +59,34 @@ This approach allows you to work on modules (locally) and at the same time not h
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **The modules are identified by their uuid, so you can place the files as you want and even rename them. Just make sure you don't change uuid, otherwise you may lose references.**
 
+## Module updates
+The next scheme is used once a module is resolving during an updating phase.
+* If the module has no uid, update nothing!
+* Otherwise, find the reference file by following the Reference scheme (see above).
+* Then current attributes' values are saved, then the reference module is replacing the current one, then values are restored.
+
+Imagine the hierarchy like this:
+```
+rig
+  parent   uid
+  |  .input1 = 1
+  |  .input2 = 2
+  |  
+  |  child
+  |    .input1 = 3
+
+  others   uid  
+```
+During the updating phase of `parent` module it's actually resolved like this:
+* Keep `input1` and `input2` values.
+* Completely recreate `parent` module with the reference module.
+* Restore values kept in the first step.
+
+So this means that the hierarchy of `parent` can be completely changed (matching the reference module). 
+
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
+**Here only `parent`'s attributes are restored. Not `child` (which loaded from the reference module)!**
+
 
 ## Connections
 Attributes can be connected to each other. You can either connect to the parent attributes or the neighbor modules' attributes in any nesting. 
