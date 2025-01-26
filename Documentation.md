@@ -308,5 +308,29 @@ rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relat
 Use the environment variable `RIG_BUILDER_DCC` to setup the corresponding DCC before running the tool. Now `maya` and `standalone` supported.
 Don't forget to implement DCC specific functions inside `widgets.py`.
 
+## VScode support
+Since v4.3.0 there is a new feature available which helps much with code editing. Now you can edit your modules' code within your favorite vscode based editor: windsurf, vscode, cursor, etc.
+
+The preferred editor is specified in the settings file: `C:\Users\...\rigBuilder\settings.json`.
+
+Just press "Edit in VSCode" and your editor will be opened.
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/0aa23f0d-ec63-407f-ae9c-1daf88069cff" />
+
+In vscode, edit your module as usual but keep in mind that `@` symbol is replaced with `attr_` prefix (otherwise it's just a syntax error).
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/956785bd-2aa8-4982-abfc-fb7a3df53f3e" />
+
+Also take a look at the _predef_ file (`module_predef`). It contains your runtime environment and the functions which available in your script. That's good for code completion.
+
+![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
+Don't change the first line of your module!
+
+Once you finish with the code in vscode, just press `Ctrl-S` (or save in any way) and the code will be sent to your module in Rig Builder!
+
+You can edit multiple modules this way, even when the module is not active in Rig Builder! That's because each file is associated with the corresponding module!
+
+Happy coding with AI!
+
 ## Example
 It's highly recommended to take a look at `example.xml` module for basic functionality and understanding how Rig Builder works.
