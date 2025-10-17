@@ -291,7 +291,7 @@ Use _Copy tool code_ menu to copy to clipboard the tool code for your module.
 
 ```python
 import rigBuilder
-rigBuilder.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
+rigBuilder.ui.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
 ```
 
 `RigBuilderTool` supports the following keyword arguments.
