@@ -8,8 +8,6 @@
 
 Rig Builder is a flexible and extendable UI maker for your Python scripts. The tool can be used in any DCC which supports Qt/Pyside.
 
-<img src="https://github.com/user-attachments/assets/e2bad3a6-24a1-4404-b8d5-d9e2f7203f20" width=1000>
-
 ## How to run
 Add *rigBuilder* folder to your script path and run the following:
 ```python
