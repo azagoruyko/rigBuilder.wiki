@@ -50,8 +50,6 @@ By default, when a module with uuid is loading, it tries to update its own data 
                                               
 You can change the loading behavior in the Module Selector (when TAB pressed). 
 
-<img src="https://github.com/user-attachments/assets/bcde040f-c91e-4a30-bfc6-d1ab7c431261" width=400>
-
 This approach allows you to work on modules (locally) and at the same time not have problems with existing modules on server.
 
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
