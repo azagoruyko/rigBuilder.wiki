@@ -11,7 +11,7 @@ Rig Builder is a flexible and extendable UI maker for your Python scripts. The t
 Add *rigBuilder* folder to your script path and run the following:
 ```python
 import rigBuilder
-rigBuilder.mainWindow.show() 
+rigBuilder.ui.mainWindow.show() 
 ```
 ## The Basics
 The main working element is a module. The module is a container with attributes and executable Python code.
