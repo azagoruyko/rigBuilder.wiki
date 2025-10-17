@@ -122,6 +122,7 @@ In addition, several predefined variables and functions are available:
 |`ch/chset/chdata` | Generic attribute accessors |
 |`copyJson` | Fast copy json-compatible data |
 |`error/warning`  | Error and warning in the log |
+|`runButtonCommand`  | Execute a button's command |
 | `exit` | Exit the currently executing module |
 | `beginProgress/stepProgress/endProgress` | Can be used for long tasks to indicate their progress |
 |`curve_evaluateFromX` | For curve widget. Evaluate point on a bezier curve based on X coordinate |
