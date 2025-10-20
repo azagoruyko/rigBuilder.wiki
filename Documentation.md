@@ -127,7 +127,7 @@ In addition, several predefined variables and functions are available:
 | `beginProgress/stepProgress/endProgress` | Can be used for long tasks to indicate their progress |
 |`curve_evaluateFromX` | For curve widget. Evaluate point on a bezier curve based on X coordinate |
 |`listBox_selected`  |	For listBox widget. Return selected items |
-| _A lot of others_ | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
+| _Others_ | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
 
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **All widget specific functions accept data as their first argument!**
