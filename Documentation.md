@@ -130,7 +130,7 @@ In addition, several predefined variables and functions are available:
 | _A lot of others_ | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
 
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
-**Make sure, all the widget specific functions accept data for the first argument!**
+**All widget specific functions accept data as their first argument!**
 
 ```python
 selected = listBox_selected(chdata("/someList")) # widgets API requires data for the first argument
