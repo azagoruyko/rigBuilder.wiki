@@ -108,7 +108,7 @@ Moreover, **an attribute can have both an expression and a connection!** In this
 
 Expressions can greatly increase your tools' interactivity!
 
-## Representation of the module
+## Module representation
 ![module representation](https://user-images.githubusercontent.com/9614751/187194450-2c509e82-cb81-444d-b449-ed976985c654.png)
 
 ## Writing code
