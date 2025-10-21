@@ -327,7 +327,7 @@ Each module can be run in a separate window as a tool.
 Use _Copy tool code_ menu to copy to clipboard the tool code for your module.
 
 ```python
-import rigBuilder
+import rigBuilder.ui
 rigBuilder.ui.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be relative, absolute or specified by uid
 ```
 
