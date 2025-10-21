@@ -7,11 +7,39 @@
 
 Rig Builder is a flexible and extendable UI maker for your Python scripts. The tool can be used in any DCC which supports Qt/Pyside.
 
+## Project structure
+The project consists of the following main components:
+* `core.py` - Core module and attribute classes, runtime API
+* `ui.py` - Main user interface implementation
+* `widgets/` - Widget package:
+  * `core.py` - Widget data manipulation functions (curve evaluation, listBox operations, etc.)
+  * `ui.py` - Widget UI templates and definitions
+  * `jsonWidget.py` - JSON widget implementation
+* `editor.py` - Code editor functionality
+* `utils.py` - Utility functions
+* `ui_utils.py` - UI utility functions
+* `run.py` - Standalone application entry point
+* `modules/` - Module storage (server path):
+  * `example.xml` - Example module demonstrating features
+  * `Tools/` - Tool modules
+
+User-specific modules are stored in `%USERPROFILE%\rigBuilder\modules\` (local path).
+
+## Requirements
+- **Python**: 3.7 or higher
+- **PySide6**: 6.0.0 or higher (not required for Maya, as it's included)
+
 ## How to run
+**Standalone mode:**
+```bash
+python run.py
+```
+
+**DCC Integration (Maya, etc.):**
 Add *rigBuilder* folder to your script path and run the following:
 ```python
 import rigBuilder.ui
-rigBuilder.ui.mainWindow.show() 
+rigBuilder.ui.mainWindow.show()
 ```
 ## The Basics
 The main working element is a module. The module is a container with attributes and executable Python code.
@@ -125,9 +153,17 @@ In addition, several predefined variables and functions are available:
 |`runButtonCommand`  | Execute a button's command |
 | `exit` | Exit the currently executing module |
 | `beginProgress/stepProgress/endProgress` | Can be used for long tasks to indicate their progress |
-|`curve_evaluateFromX` | For curve widget. Evaluate point on a bezier curve based on X coordinate |
+|`clamp` | Clamp value between low and high bounds |
+|`smartConversion` | Parse string as JSON, fallback to string |
+|`fromSmartConversion` | Convert value to string using JSON for non-strings |
+|`listLerp` | Linear interpolation between two lists |
+|`curve_evaluate` | Evaluate bezier curve at parameter (0-1) |
+|`curve_evaluateFromX` | Evaluate bezier curve at specific X coordinate |
 |`listBox_selected`  |	For listBox widget. Return selected items |
-| Others | Use `widgets.py/WidgetsAPI` variable to add custom widget functions |
+|`listBox_setSelected`  |	For listBox widget. Set selected items by indices |
+|`comboBox_items` | For comboBox widget. Get items list |
+|`comboBox_setItems` | For comboBox widget. Set items list |
+| Others | Use `widgets/core.py` module to add custom widget functions |
 
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **All widget specific functions accept data as their first argument!**
@@ -136,7 +172,7 @@ In addition, several predefined variables and functions are available:
 selected = listBox_selected(chdata("/someList")) # widgets API requires data for the first argument
 p = curve_evaluateFromX(data, 0.5, epsilon=1e-5) # if you write an expression for curve widget
 ```
-Also check `modules/example.xml` module for the latest functionality.
+Also check `modules/example.xml` module for the latest functionality and examples of how to use various features.
 
 ## Runtime modules
 Modules can be created in scripts during their evaluation with `Module` class.
@@ -176,7 +212,7 @@ The following functions available for modules.
 | `run` | Execute the module, return its locals |
 | `glob` | See below |
 
-For all the functions see `Module` and `Attribute` implementations inside `classes.py`.
+For all the functions see `Module` and `Attribute` implementations inside `core.py`.
 
 ## Generic attribute accessors
 You can use generic `ch` and `chset` functions for working with attributes. They support setting data keys as well as default values.
@@ -243,7 +279,7 @@ Currently a lot of widgets available for your attributes.
 
 <img src="https://github.com/user-attachments/assets/335579ed-4bac-4673-b218-0b42da5ec12d" width=400>
 
-If you want to create new attribute widget, you need to define a class derived from `TemplateWidget` (defined in `widgets.py`).
+If you want to create new attribute widget, you need to define a class derived from `TemplateWidget` (defined in `widgets/ui.py`).
 For this class, you need to implement two functions:
 * `getJsonData()`<br>
   The function should return the state of the widget in json format, where the key "default" must point to another key, which will be the default value for the attribute.<br>
@@ -256,7 +292,7 @@ For this class, you need to implement two functions:
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 Any changes in the state of the widget must emit `somethingChanged` signal of the base class. For example, `stateChanged`, `textChanged`, and other signals must call `self.somethingChanged.emit()`. Thus, working with the interface the tool receives all registered changes of the widget and saves the json state to the corresponding attribute of the module.
 
-In `widgets.py` you need to register the name of the created widget in the `TemplateWidgets` variable.
+In `widgets/ui.py` you need to register the name of the created widget in the `TemplateWidgets` variable.
 
 Below is an example of custom checkBox widget. Notice the class name and the implementation of the two main methods `getJsonData` and `setJsonData`.
 ```python
@@ -302,12 +338,12 @@ rigBuilder.ui.RigBuilderTool("Tools/ExportBindPose.xml").show() # path can be re
 | `size` (number or list[2]) | Set specific size for the tool window, otherwise the size is determined automatically |
 ## DCC adaptation
 Use the environment variable `RIG_BUILDER_DCC` to setup the corresponding DCC before running the tool. Now `maya` and `standalone` supported.
-Don't forget to implement DCC specific functions inside `widgets.py`.
+DCC-specific integration code is implemented in `ui.py`.
 
 ## VScode support
 Since v4.3.0 there is a new feature available which helps much with code editing. Now you can edit your modules' code within your favorite vscode based editor: windsurf, vscode, cursor, etc.
 
-The preferred editor is specified in the settings file: `C:\Users\...\rigBuilder\settings.json`.
+The preferred editor is specified in the settings file: `%USERPROFILE%\rigBuilder\settings.json`.
 
 Just press "Edit in VSCode" and your editor will be opened.
 
