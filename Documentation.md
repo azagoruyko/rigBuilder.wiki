@@ -9,7 +9,7 @@ Rig Builder is a flexible and extendable UI maker for your Python scripts. The t
 
 ## Project structure
 The project consists of the following main components:
-* `core.py` - Core module and attribute classes, runtime API
+* `core.py` - Core module and attribute classes, APIRegistry for runtime API
 * `ui.py` - Main user interface implementation
 * `widgets/` - Widget package:
   * `core.py` - Widget data manipulation functions (curve evaluation, listBox operations, etc.)
@@ -139,9 +139,36 @@ Expressions can greatly increase your tools' interactivity!
 ## Module representation
 ![module representation](https://user-images.githubusercontent.com/9614751/187194450-2c509e82-cb81-444d-b449-ed976985c654.png)
 
+## APIRegistry - Runtime API Management
+All functions and objects available to modules at runtime are managed through the `APIRegistry` static class. This provides a clean interface for registering, overriding, and accessing runtime functionality.
+
+**Core methods:**
+| Method | Description |
+| -- | -- |
+| `APIRegistry.register(name, func)` | Register new function or object in API |
+| `APIRegistry.registerStub(name)` | Register placeholder that returns None (for optional functions) |
+| `APIRegistry.override(name, func)` | Replace existing function (e.g., stub with real implementation) |
+| `APIRegistry.unregister(name)` | Remove registered object from API |
+| `APIRegistry.clear()` | Clear all registered objects |
+| `APIRegistry.api()` | Get dictionary of all registered objects for exec() |
+
+Example:
+```python
+# Register custom function
+APIRegistry.register("myCustomFunc", lambda x: x * 2)
+
+# Override UI stub with real implementation when UI is loaded (see ui.py)
+APIRegistry.override("beginProgress", myProgressFunc)
+
+# Access in module code
+result = myCustomFunc(5)  # returns 10
+```
+
+All default functions listed below are registered through APIRegistry at startup.
+
 ## Writing code
 In general, the code is written in a usual way, except that you can use attribute variables with `@` notation like `@set_output(@input * 2)`
-In addition, several predefined variables and functions are available:
+In addition, there are toplevel objects and functions available for modules (from APIRegistry).
 
 | Variable | Description |
 | -- | -- |
@@ -163,7 +190,7 @@ In addition, several predefined variables and functions are available:
 |`listBox_setSelected`  |	For listBox widget. Set selected items by indices |
 |`comboBox_items` | For comboBox widget. Get items list |
 |`comboBox_setItems` | For comboBox widget. Set items list |
-| Others | Use `widgets/core.py` module to add custom widget functions |
+| Others | Use `APIRegistry.register()` to add custom functions or `widgets/core.py` for widget-specific functions |
 
 ![warning](https://github.com/user-attachments/assets/17af7f29-f15d-42c3-8a5a-ef516d81249c)
 **All widget specific functions accept data as their first argument!**
