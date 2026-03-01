@@ -7,10 +7,10 @@
 
 RigBuilder is a Qt-based visual builder for Python tools. It is designed for DCC workflows (Maya by default), but it can also run in standalone mode.
 
-The system combines:
-- a hierarchical module model (`core.py`) with XML serialization,
-- a full authoring/runtime UI (`ui.py`),
-- and a live `Function Browser` (`functionBrowser.py`) that builds argument widgets from function signatures.
+It lets you:
+* design modular tool graphs and save them as reusable XML assets.
+* author and execute tools in the same interface.
+* quickly discover Python functions through a live Function Browser that auto-generates argument controls.
 
 ## Project structure
 
