@@ -5,61 +5,64 @@
 </div>
 <br>
 
-RigBuilder is a Qt-based visual builder for Python tools. It is designed for DCC workflows (Maya by default), but it can also run in standalone mode.
+**RigBuilder** is a Qt-based visual builder for Python tools. It targets DCC workflows (**Maya**, **Blender**, or any Python-capable host) and can also run **standalone**. You design modular tool graphs, save them as reusable XML, and author/run tools in the same interface. 
 
-It lets you:
-* design modular tool graphs and save them as reusable XML assets.
-* author and execute tools in the same interface.
-* quickly discover Python functions through a live Function Browser that auto-generates argument controls.
+---
 
-## Project structure
+## 📂 Project structure
 
 Main files and folders:
-- `core.py` - module/attribute model, XML load/save, runtime API registry.
-- `ui.py` - main RigBuilder window and authoring workflow.
-- `functionBrowser.py` - scan Python files, inspect functions, run with generated controls.
-- `editor.py` - embedded code editor.
-- `workspace.py` - save/load workspace state.
-- `qt.py` - compatibility shim for `PySide2` / `PySide6`.
-- `utils.py` - utility helpers.
-- `ui_utils.py` - UI helper functions.
-- `run.py` - standalone launcher.
-- `widgets/`
-  - `core.py` - widget utility functions exposed to runtime API.
-  - `ui.py` - widget templates and base classes.
-  - `jsonWidget.py` - JSON editor widget.
-- `modules/` - built-in modules (server path inside repository).
-- `test_core.py` - core unit tests.
 
-User-specific data is created in `~\rigBuilder\`:
-- `~\rigBuilder\modules\` - local modules.
-- `~\rigBuilder\settings.json` - user settings (for example, editor executable).
-- `~\rigBuilder\workspace.xml` - workspace state.
+| Path | Role |
+| -- | -- |
+| `core.py` | Module/attribute model, XML load/save, runtime API registry |
+| `ui.py` | Main RigBuilder window and authoring workflow |
+| `functionBrowser.py` | Scan Python files, inspect functions, run with generated controls |
+| `editor.py` | Embedded code editor |
+| `workspace.py` | Save/load workspace state |
+| `qt.py` | Compatibility shim for PySide2 / PySide6 |
+| `utils.py` | Utility helpers |
+| `ui_utils.py` | UI helper functions |
+| `run.py` | Standalone launcher |
+| `widgets/core.py` | Widget utility functions exposed to runtime API |
+| `widgets/ui.py` | Widget templates and base classes |
+| `widgets/jsonWidget.py` | JSON editor widget |
+| `modules/` | Server modules (server path) |
+| `test_core.py` | Core unit tests |
 
-## Requirements
+**User-specific data** (created under `~/rigBuilder/`):
 
-- Python `3.7+`
-- Qt bindings:
-  - Maya usually provides `PySide2`
-  - standalone can run with `PySide2` or `PySide6`
+- `~/rigBuilder/modules/` — local modules
+- `~/rigBuilder/settings.json` — user settings (e.g. editor executable)
+- `~/rigBuilder/workspace.xml` — workspace state
+
+---
+
+## 📋 Requirements
+
+- **Python** 3.7+
+- **Qt bindings:** Maya usually provides PySide2; standalone can use PySide2 or PySide6
 
 From `requirements.txt`:
+
 - `PySide6>=6.0.0`
 - `pytest>=7.0.0`
 - `pytest-cov>=4.0.0`
 
-## How to run
+---
 
-### Maya mode (default)
+## 🚀 How to run
 
-If `RIG_BUILDER_DCC` is not set, RigBuilder assumes `maya`.
+### In Maya (default)
+
+If `RIG_BUILDER_DCC` is not set, RigBuilder assumes Maya.
 
 ```python
 import rigBuilder.ui
 rigBuilder.ui.mainWindow.show()
 ```
 
-### Standalone mode
+### Standalone 🖥️
 
 `run.py` sets `RIG_BUILDER_DCC=standalone` before loading the UI.
 
@@ -67,139 +70,161 @@ rigBuilder.ui.mainWindow.show()
 python run.py
 ```
 
-## The basics
+---
 
-The main working element is a **module**.  
-A module is a container with attributes and executable Python code.
+## ✨ The basics
 
-Modules are hierarchical. During execution, modules run sequentially from top to bottom, starting from the currently selected module.
+The main working element is a **module** 📦. A module is a container with **attributes** and executable **Python** 🐍 code.
 
-Attribute data is JSON-compatible:
+Modules are **hierarchical**. During execution, they run sequentially from top to bottom, starting from the currently selected module.
+
+**Attribute data** is JSON-compatible:
+
 - numbers: `12`, `3.14`, `-0.5`
 - strings: `"hello"`
 - lists: `[1, 2, 3]`
 - dictionaries: `{"a": 1, "b": [1, 2]}`
 
-For each attribute, there are three common access patterns in module code:
-- **Default value** via `@name` (for example `@input`)
-- **Full data** via `@name_data` (for example `@input_data`)
-- **Setter function** via `@set_name(value, key=None)` (for example `@set_input(3)`)
+**In module code**, three common access patterns per attribute:
+
+| Pattern | Example | Use |
+| -- | -- | -- |
+| **Default value** | `@name` (e.g. `@input`) | Read/write the default value |
+| **Full data** | `@name_data` (e.g. `@input_data`) | Full attribute data dict |
+| **Setter** | `@set_name(value, key=None)` (e.g. `@set_input(3)`) | Set value (and optional key) |
 
 Examples:
+
 ```python
 @set_input(10)
 @set_button("Run", "buttonLabel")
 ```
 
-## References
+---
 
-When saved, a module contains all of its children recursively.  
-Each saved module has a unique ID (`uid`) used for reference resolving during loading and updating.
+## 🔗 References
 
-Default resolve order for referenced modules:
-1. local path (`~\rigBuilder\modules`)
-2. repository modules path (`modules/`)
-3. embedded data from the current file
+When saved, a module contains all of its children recursively. Each saved module has a unique **`uid`** used for reference resolving during load and update.
+
+**Why server and local?** Having both paths lets you **build rigs and develop modules at the same time** without conflict. You can fix or test changes to server modules locally before pushing; local is checked first, so your overrides take effect while the rest of the pipeline still uses the server version.
+
+**Resolve order** for referenced modules (default):
+
+1. Local path: `~/rigBuilder/modules`
+2. Server path: `modules/`
+3. Embedded data from the current file
 
 You can change resolve behavior in the module loading options in the UI.
 
-> Modules are identified by `uid`, not by file name. You can rename/move files as long as the `uid` is preserved.
+> **Note:** Modules are identified by `uid`, not by file name. You can rename or move files as long as the `uid` is preserved.
 
-## Module updates
+---
 
-During update:
-1. if module has no `uid`, update is skipped
-2. find reference by the resolving rules above
-3. save current module attribute values
-4. replace module structure with the reference module
-5. restore saved values for the current module attributes
+## 🔄 Module updates
 
-Important behavior: during update, RigBuilder restores saved values only for attributes that belong directly to the updated module. Values inside child modules are not preserved unless those child modules restore their own values separately.
+**Update** replaces a module’s structure with the one from its reference (by `uid`), so you get the latest version from local or server path. Your current **attribute values** for that module are kept when possible.
 
-## Connections
+**What happens:**
+
+1. Module must have a `uid` — otherwise update is skipped.
+2. RigBuilder finds the reference (local → server → embedded).
+3. Your current attribute values for this module are saved.
+4. The module is replaced with the reference (new structure, new children).
+5. Saved values are restored for attributes that still exist.
+
+**Independent containers:** Treat each module as an independent container so you can copy and paste it without any trouble.
+
+---
+
+## 🔗 Connections
 
 Attributes can be connected to parent, sibling, or nested module attributes.
 
-- only attributes of the same widget type can be connected
-- connections are bidirectional
-- connected attributes push/pull default values between each other
+- Only attributes of the **same widget type** can be connected.
+- Connections are **bidirectional**.
+- Connected attributes **push/pull** default values between each other.
 
-## Expressions
+---
 
-Each attribute can have a Python expression that is evaluated when the attribute value is pulled.
+## ⚡ Expressions
 
-Edit expression from the attribute context menu (`Edit expression`).
+Each attribute can have a **Python expression** evaluated when the attribute value is pulled.
 
-Expression variables:
+Edit the expression from the attribute context menu: **Edit expression**.
 
 | Variable | Description |
 | -- | -- |
-| `value` | current default value (modify this variable to return a new value) |
-| `data` | full attribute data dictionary |
+| `value` | Current default value (modify to return a new value) |
+| `data` | Full attribute data dictionary |
 
-Expressions can read/write other attributes, but cyclic dependencies must be avoided.
+Expressions can read/write other attributes; **avoid cyclic dependencies**.
 
-Connections and expressions can coexist: connection resolves first, expression runs after.
+Connections and expressions can coexist: **connection resolves first**, then the expression runs.
 
-## APIRegistry (runtime API)
+---
 
-Runtime globals for module execution are managed by `APIRegistry`.
+## 🔌 APIRegistry (runtime API)
 
-Core methods:
+Runtime globals for module execution are managed by **`APIRegistry`**.
 
 | Method | Description |
 | -- | -- |
-| `APIRegistry.register(name, obj)` | register new object/function |
-| `APIRegistry.registerStub(name)` | register placeholder callable returning `None` |
-| `APIRegistry.override(name, obj)` | replace an existing registered object |
-| `APIRegistry.unregister(name)` | remove registered object |
-| `APIRegistry.clear()` | clear registry |
-| `APIRegistry.api()` | get runtime dictionary for `exec` |
+| `APIRegistry.register(name, obj)` | Register new object/function |
+| `APIRegistry.registerStub(name)` | Register placeholder callable returning `None` |
+| `APIRegistry.override(name, obj)` | Replace an existing registered object |
+| `APIRegistry.unregister(name)` | Remove registered object |
+| `APIRegistry.clear()` | Clear registry |
+| `APIRegistry.api()` | Get runtime dictionary for `exec` |
 
 Example:
+
 ```python
 APIRegistry.register("myCustomFunc", lambda x: x * 2)
 APIRegistry.override("beginProgress", customProgressCallback)
 ```
 
-## Writing module code
+---
 
-RigBuilder module code is regular Python with extra `@` attribute shorthand:
+## 📝 Writing module code
+
+RigBuilder module code is **regular Python** with extra `@` attribute shorthand:
 
 ```python
 @set_output(@input * 2)
 ```
 
-The runtime environment includes:
+**Runtime environment** — names available in module code:
 
 | Name | Description |
 | -- | -- |
-| `module` | current runtime module accessor (injected at execution) |
-| `Module` | runtime module loader/creator |
-| `ch`, `chset`, `chdata` | generic attribute access helpers |
-| `copyJson` | deep copy for JSON-compatible data |
-| `error`, `warning` | runtime logging/errors |
-| `runButtonCommand` | execute button widget command |
-| `exit` | stop current module execution |
-| `beginProgress`, `stepProgress`, `endProgress` | progress hooks (UI overrides stubs at runtime) |
-| `clamp` | clamp numeric values |
-| `smartConversion` | parse string as JSON with fallback |
-| `fromSmartConversion` | serialize value to string |
-| `listLerp` | linear interpolation for lists |
-| `curve_evaluate`, `curve_evaluateFromX` | curve widget evaluation helpers |
-| `listBox_selected`, `listBox_setSelected` | listBox helpers |
-| `comboBox_items`, `comboBox_setItems` | comboBox helpers |
+| `module` | Current runtime module accessor (injected at execution) |
+| `Module` | Runtime module loader/creator |
+| `ch`, `chset`, `chdata` | Generic attribute access helpers |
+| `copyJson` | Deep copy for JSON-compatible data |
+| `error`, `warning` | Runtime logging/errors |
+| `runButtonCommand` | Execute button widget command |
+| `exit` | Stop current module execution |
+| `beginProgress`, `stepProgress`, `endProgress` | Progress hooks (UI overrides stubs at runtime) |
+| `clamp` | Clamp numeric values |
+| `smartConversion` | Parse string as JSON with fallback |
+| `fromSmartConversion` | Serialize value to string |
+| `listLerp` | Linear interpolation for lists |
+| `curve_evaluate`, `curve_evaluateFromX` | Curve widget evaluation helpers |
+| `listBox_selected`, `listBox_setSelected` | ListBox helpers |
+| `comboBox_items`, `comboBox_setItems` | ComboBox helpers |
 
-Widget helper functions accept **widget data** as the first argument.
+Widget helper functions accept **widget data** as the first argument:
 
 ```python
 selected = listBox_selected(chdata("/someList"))
 p = curve_evaluateFromX(data, 0.5, epsilon=1e-5)
 ```
 
-## Runtime modules
+---
 
-You can create or load modules during execution with `Module`:
+## 📦 Runtime modules
+
+Create or load modules during execution with **`Module`**:
 
 ```python
 mLeg = Module("biped/leg")  # relative path, absolute path, or uid
@@ -212,7 +237,7 @@ mLeg.attr.joints.set(["a", "b", "c"], "items")
 jointItems = mLeg.attr.joints.get("items")
 ```
 
-Access current module via `module`:
+Access the **current** module via `module`:
 
 ```python
 parentModule = module.parent()
@@ -220,22 +245,24 @@ parentModule.attr.input.set(5)
 parentModule.child("someChild").attr.name.set("arm")
 ```
 
-Useful module methods:
+**Useful module methods:**
 
-| Function | Description |
+| Method | Description |
 | -- | -- |
-| `child`, `children` | access children |
-| `mute`, `unmute`, `muted` | execution muting |
-| `name` | module name |
-| `ch`, `chset`, `chdata` | attribute accessors |
-| `parent` | parent module |
-| `path` | module path (`/root/.../current`) |
-| `run` | execute module |
-| `glob` | shared in-memory storage |
+| `child`, `children` | Access children |
+| `mute`, `unmute`, `muted` | Execution muting |
+| `name` | Module name |
+| `ch`, `chset`, `chdata` | Attribute accessors |
+| `parent` | Parent module |
+| `path` | Module path (`/root/.../current`) |
+| `run` | Execute module |
+| `glob` | Shared in-memory storage |
 
-## Generic attribute accessors
+---
 
-`ch`, `chset`, `chdata` support relative/absolute path addressing.
+## 🔀 Generic attribute accessors
+
+`ch`, `chset`, `chdata` support **relative or absolute path** addressing:
 
 ```python
 v = ch("/input")
@@ -246,18 +273,22 @@ chset("../child/combo", items, "items")
 comboData = module.parent().chdata("/child/combo")
 ```
 
-## Push/pull behavior
+---
 
-Attribute resolution internally uses push/pull:
-- writing an attribute pushes default value through connected attributes
-- reading an attribute pulls value from connected source attributes
+## ↔️ Push/pull behavior
 
-Only the default value is pushed/pulled through connections.  
-Expressions are evaluated during pull resolution.
+Attribute resolution uses **push/pull**:
 
-## In-memory shared data
+- **Writing** an attribute **pushes** the default value through connected attributes.
+- **Reading** an attribute **pulls** the value from connected source attributes.
 
-Use `module.glob` for non-serialized runtime state:
+Only the **default value** is pushed/pulled. Expressions are evaluated during **pull** resolution.
+
+---
+
+## 💾 In-memory shared data
+
+Use **`module.glob`** for non-serialized runtime state:
 
 ```python
 module.glob.someData = {"cache": [1, 2, 3]}
@@ -267,84 +298,93 @@ if not module.glob.requiredValue:
     exit()
 ```
 
-`glob` is shared for all modules within the same runtime session.
+`glob` is **shared** for all modules in the same runtime session.
 
-## Main UI menu
+---
 
-Common actions:
+## 📋 Main UI menu
 
 | Item | Description |
 | -- | -- |
-| `File -> New` | insert a new module |
-| `File -> Import` | load module from XML |
-| `File -> Save` | save module preserving `uid` |
-| `File -> Save as` | save module with a new `uid` |
-| `Edit -> Update` | resolve/update selected module from references |
-| `Edit -> Send to server` | move local module to repository `modules/` path |
-| `Edit -> Embed` | remove `uid` and detach from reference updates |
-| `Edit -> Locate file` | reveal source XML in file explorer |
-| `Edit -> Copy tool code` | copy runnable tool snippet for selected module |
-| `Edit -> Documentation` | open online docs |
+| **File → New** | Insert a new module |
+| **File → Import** | Load module from XML |
+| **File → Save** | Save module preserving `uid` |
+| **File → Save as** | Save module with a new `uid` |
+| **Edit → Update** | Resolve/update selected module from references |
+| **Edit → Send to server** | Move local module to server path `modules/` |
+| **Edit → Embed** | Remove `uid` and detach from reference updates |
+| **Edit → Locate file** | Reveal source XML in file explorer |
+| **Edit → Copy tool code** | Copy runnable tool snippet for selected module |
+| **Edit → Documentation** | Open online docs |
 
-## Tools (`RigBuilderTool`)
+---
 
-You can run a module in a compact tool window:
+## 🛠️ Tools (`RigBuilderTool`)
+
+Run a module in a **compact tool window**:
 
 ```python
 import rigBuilder.ui
 rigBuilder.ui.RigBuilderTool("Tools/ExportBindPose.xml").show()
 ```
 
-`spec` can be a relative path, absolute path, or `uid`.
-
-Keyword arguments:
+`spec` can be a **relative path**, **absolute path**, or **`uid`**.
 
 | Argument | Description |
 | -- | -- |
-| `child` (`int` or `str`) | run a specific child by index or name |
-| `size` (`number` or `[w, h]`) | explicit window size (auto-size if omitted) |
+| `child` (int or str) | Run a specific child by index or name |
+| `size` (number or [w, h]) | Explicit window size (auto-size if omitted) |
 
-## Function Browser
+---
 
-`Function Browser` scans a folder with Python files, discovers top-level functions, builds temporary RigBuilder controls from function signatures, and executes selected functions with user-provided arguments.
+## 🔍 Function Browser
 
-Highlights:
-- folder scan + live filter
-- signature/docstring preview
-- generated attribute UI from `inspect.signature`
-- captured stdout/stderr log pane
-- context actions to add function wrappers into RigBuilder
+The **Function Browser** scans a folder of Python files, discovers top-level functions, builds temporary RigBuilder controls from function signatures, and runs selected functions with user-provided arguments.
 
-Open it from the main window: `Function Browser` button.
+- Folder scan + live filter
+- Signature and docstring preview
+- Generated attribute UI from `inspect.signature`
+- Captured stdout/stderr log pane
+- Context actions to add function wrappers into RigBuilder
 
-## DCC adaptation
+Open it from the main window: **Function Browser** button.
 
-RigBuilder reads `RIG_BUILDER_DCC`:
-- `maya` (default when variable is missing)
-- `standalone` (used by `run.py`)
+---
 
-DCC-specific behavior is implemented in `ui.py`.
+## 🖥️ DCC adaptation
 
-## VSCode-based editing
+RigBuilder reads **`RIG_BUILDER_DCC`**:
 
-Use the `Edit in VSCode` button in the code panel to edit module code externally.
+- `maya` — default when the variable is missing
+- `standalone` — used by `run.py`
 
-- Editor executable is configured in `~\rigBuilder\settings.json` via `vscode` key (default: `code`).
-- RigBuilder creates `~\rigBuilder\vscode\` helper files automatically.
-- `@` variables are translated to `attr_` names in generated Python files so code is valid Python syntax.
+DCC-specific behavior is implemented in `ui.py`. You can support other hosts (e.g. Blender) by registering that host’s API and setting `RIG_BUILDER_DCC` accordingly.
+
+---
+
+## ✏️ VSCode-based editing
+
+Use the **Edit in VSCode** button in the code panel to edit module code externally.
+
+- **Editor executable** is configured in `~/rigBuilder/settings.json` via the `vscode` key (default: `code`).
+- RigBuilder creates `~/rigBuilder/vscode/` helper files automatically.
+- `@` variables are translated to `attr_` names in generated Python files so the code is valid Python.
 - Saving the file in your editor pushes changes back into RigBuilder.
 
-Do not modify the generated first line in module files.
+**Do not modify** the generated first line in module files.
 
-## Custom widgets
+---
 
-To implement a custom attribute widget:
-1. inherit from `TemplateWidget` in `widgets/ui.py`
-2. implement:
+## 🧩 Custom widgets
+
+To implement a **custom attribute widget**:
+
+1. Inherit from `TemplateWidget` in `widgets/ui.py`.
+2. Implement:
    - `getJsonData()`
    - `setJsonData(data)`
-3. register class in `TemplateWidgets`
-4. emit `somethingChanged` whenever state changes
+3. Register the class in `TemplateWidgets`.
+4. Emit `somethingChanged` whenever state changes.
 
 Minimal example:
 
@@ -368,18 +408,24 @@ class CheckBoxTemplateWidget(TemplateWidget):
             widget.setChecked(data["checked"])
 ```
 
-## Testing
+---
 
-Run tests from repository root:
+## 🧪 Testing
+
+Run tests from the repository root:
 
 ```bash
 pytest test_core.py -v
 pytest test_core.py --cov=core --cov-report=term-missing
 ```
 
-## Example module
+---
 
-Use `modules/example.xml` as a practical reference for:
-- attribute templates,
-- expressions and connections,
-- runtime API usage patterns.
+## 📄 Example module
+
+Use **`modules/example.xml`** as a practical reference for:
+
+- Attribute templates
+- Expressions and connections
+- Runtime API usage patterns
+
