@@ -19,6 +19,7 @@ Main files and folders:
 - `ui.py` - main RigBuilder window and authoring workflow.
 - `functionBrowser.py` - scan Python files, inspect functions, run with generated controls.
 - `editor.py` - embedded code editor.
+- `workspace.py` - save/load workspace state.
 - `qt.py` - compatibility shim for `PySide2` / `PySide6`.
 - `utils.py` - utility helpers.
 - `ui_utils.py` - UI helper functions.
@@ -30,9 +31,10 @@ Main files and folders:
 - `modules/` - built-in modules (server path inside repository).
 - `test_core.py` - core unit tests.
 
-User-specific data is created in `%USERPROFILE%\rigBuilder\`:
-- `%USERPROFILE%\rigBuilder\modules\` - local modules.
-- `%USERPROFILE%\rigBuilder\settings.json` - user settings (for example, editor executable).
+User-specific data is created in `~\rigBuilder\`:
+- `~\rigBuilder\modules\` - local modules.
+- `~\rigBuilder\settings.json` - user settings (for example, editor executable).
+- `~\rigBuilder\workspace.xml` - workspace state.
 
 ## Requirements
 
@@ -95,7 +97,7 @@ When saved, a module contains all of its children recursively.
 Each saved module has a unique ID (`uid`) used for reference resolving during loading and updating.
 
 Default resolve order for referenced modules:
-1. local path (`%USERPROFILE%\rigBuilder\modules`)
+1. local path (`~\rigBuilder\modules`)
 2. repository modules path (`modules/`)
 3. embedded data from the current file
 
@@ -327,8 +329,8 @@ DCC-specific behavior is implemented in `ui.py`.
 
 Use the `Edit in VSCode` button in the code panel to edit module code externally.
 
-- Editor executable is configured in `%USERPROFILE%\rigBuilder\settings.json` via `vscode` key (default: `code`).
-- RigBuilder creates `%USERPROFILE%\rigBuilder\vscode\` helper files automatically.
+- Editor executable is configured in `~\rigBuilder\settings.json` via `vscode` key (default: `code`).
+- RigBuilder creates `~\rigBuilder\vscode\` helper files automatically.
 - `@` variables are translated to `attr_` names in generated Python files so code is valid Python syntax.
 - Saving the file in your editor pushes changes back into RigBuilder.
 
