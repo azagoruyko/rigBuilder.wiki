@@ -5,7 +5,7 @@
 </div>
 <br>
 
-**RigBuilder** is a Qt-based visual builder for Python tools. It targets DCC workflows (**Maya**, **Blender**, or any Python-capable host) and can also run **standalone**. You design modular tool graphs, save them as reusable XML, and author/run tools in the same interface. 
+**RigBuilder** is a Qt-based visual builder for Python tools. It targets DCC workflows (**Maya**, **Blender**, or any Python-capable host) and can also run **standalone**. You design modular tool graphs, save them as reusable XML, and author/run tools in the same interface.
 
 ---
 
@@ -15,11 +15,15 @@ Main files and folders:
 
 | Path | Role |
 | -- | -- |
-| `core.py` | Module/attribute model, XML load/save, runtime API registry |
+| `core.py` | Module/attribute model, XML load/save, APIRegistry, module resolution |
 | `ui.py` | Main RigBuilder window and authoring workflow |
+| `workspace.py` | Workspace save/load (module tree, layout, expanded state) |
+| `dcc/` | DCC abstraction: registers host-specific operations into APIRegistry |
+| `dcc/maya.py` | Maya implementations (selection, undo, scene file, parent window) |
+| `dcc/standalone.py` | Standalone stub implementations |
 | `functionBrowser.py` | Scan Python files, inspect functions, run with generated controls |
+| `apiBrowser.py` | Browse APIRegistry contents (names, types, signatures) |
 | `editor.py` | Embedded code editor |
-| `workspace.py` | Save/load workspace state |
 | `qt.py` | Compatibility shim for PySide2 / PySide6 |
 | `utils.py` | Utility helpers |
 | `ui_utils.py` | UI helper functions |
@@ -27,14 +31,14 @@ Main files and folders:
 | `widgets/core.py` | Widget utility functions exposed to runtime API |
 | `widgets/ui.py` | Widget templates and base classes |
 | `widgets/jsonWidget.py` | JSON editor widget |
-| `modules/` | Server modules (server path) |
+| `modules/` | Default server modules folder (when no custom path is set) |
 | `test_core.py` | Core unit tests |
 
 **User-specific data** (created under `~/rigBuilder/`):
 
-- `~/rigBuilder/modules/` — local modules
-- `~/rigBuilder/settings.json` — user settings (e.g. editor executable)
-- `~/rigBuilder/workspace.xml` — workspace state
+- `~/rigBuilder/modules/` — local modules (testing layer before publishing to server)
+- `~/rigBuilder/settings.json` — user settings (`vscode`, `serverModulesPath`, etc.)
+- `~/rigBuilder/workspace.xml` — workspace state (module tree, layout, expanded state)
 
 ---
 
@@ -55,7 +59,7 @@ From `requirements.txt`:
 
 ### In Maya (default)
 
-If `RIG_BUILDER_DCC` is not set, RigBuilder assumes Maya.
+If `RIG_BUILDER_DCC` is not set, RigBuilder auto-detects Maya via `import maya.cmds`.
 
 ```python
 import rigBuilder.ui
@@ -106,13 +110,15 @@ Examples:
 
 When saved, a module contains all of its children recursively. Each saved module has a unique **`uid`** used for reference resolving during load and update.
 
-**Why server and local?** Having both paths lets you **build rigs and develop modules at the same time** without conflict. You can fix or test changes to server modules locally before pushing; local is checked first, so your overrides take effect while the rest of the pipeline still uses the server version.
+**Why server and local?** Local modules act as a **testing layer** for refining and validating modules before publishing them to the server. Having both paths lets you **build rigs and develop modules at the same time** without conflict. Local is checked first, so your overrides take effect while the rest of the pipeline still uses the server version.
 
 **Resolve order** for referenced modules (default):
 
 1. Local path: `~/rigBuilder/modules`
-2. Server path: `modules/`
+2. Server path: configurable (see below); defaults to `modules/` in the RigBuilder installation when unset
 3. Embedded data from the current file
+
+**Server modules path:** Set via the module selector menu: **Set server modules folder...** (or **Clear server modules folder** to use the default). Stored in `~/rigBuilder/settings.json` as `serverModulesPath`.
 
 You can change resolve behavior in the module loading options in the UI.
 
@@ -165,7 +171,7 @@ Connections and expressions can coexist: **connection resolves first**, then the
 
 ## 🔌 APIRegistry (runtime API)
 
-Runtime globals for module execution are managed by **`APIRegistry`**.
+Runtime globals for module execution are managed by **`APIRegistry`**. Modules and the UI call DCC operations through APIRegistry instead of host-specific APIs (e.g. `maya.cmds`).
 
 | Method | Description |
 | -- | -- |
@@ -176,12 +182,22 @@ Runtime globals for module execution are managed by **`APIRegistry`**.
 | `APIRegistry.clear()` | Clear registry |
 | `APIRegistry.api()` | Get runtime dictionary for `exec` |
 
+**DCC stubs** (overridden by `dcc/maya.py` or `dcc/standalone.py`):
+
+- `getSelectedNodes`, `selectNodes` — selection
+- `getDccName` — host identification
+- `getParentWindow` — Qt parent for dialogs
+- `currentSceneFile` — current scene path
+- `openUndoChunk`, `closeUndoChunk` — undo grouping
+
 Example:
 
 ```python
 APIRegistry.register("myCustomFunc", lambda x: x * 2)
 APIRegistry.override("beginProgress", customProgressCallback)
 ```
+
+Use the **API Browser** (from the main window) to inspect registered names and signatures.
 
 ---
 
@@ -212,6 +228,8 @@ RigBuilder module code is **regular Python** with extra `@` attribute shorthand:
 | `curve_evaluate`, `curve_evaluateFromX` | Curve widget evaluation helpers |
 | `listBox_selected`, `listBox_setSelected` | ListBox helpers |
 | `comboBox_items`, `comboBox_setItems` | ComboBox helpers |
+
+Use the **API Browser** (from the main window) to see all available functions and their signatures.
 
 Widget helper functions accept **widget data** as the first argument:
 
@@ -302,6 +320,17 @@ if not module.glob.requiredValue:
 
 ---
 
+## 💾 Workspace persistence
+
+The **workspace** (module tree, layout, expanded state) is saved and restored automatically:
+
+- **Save:** before each run, on quit
+- **Load:** on startup (if the tree is empty)
+
+Workspace restores modules without triggering an automatic update. File paths and per-module modification flags are preserved via meta data in `~/rigBuilder/workspace.xml`.
+
+---
+
 ## 📋 Main UI menu
 
 | Item | Description |
@@ -311,11 +340,18 @@ if not module.glob.requiredValue:
 | **File → Save** | Save module preserving `uid` |
 | **File → Save as** | Save module with a new `uid` |
 | **Edit → Update** | Resolve/update selected module from references |
-| **Edit → Send to server** | Move local module to server path `modules/` |
+| **Edit → Send to server** | Move local module to server path (requires server path to be set) |
 | **Edit → Embed** | Remove `uid` and detach from reference updates |
 | **Edit → Locate file** | Reveal source XML in file explorer |
 | **Edit → Copy tool code** | Copy runnable tool snippet for selected module |
 | **Edit → Documentation** | Open online docs |
+
+**Module selector menu** (right-click in module tree or module browser):
+
+- **Set server modules folder...** — Choose folder for shared/team modules
+- **Clear server modules folder** — Revert to default (`modules/` in installation)
+- **Open Folder** — Open module folder in file explorer
+- **Reload** — Manually reload the module directory (auto-reload also watches for file changes)
 
 ---
 
@@ -341,9 +377,9 @@ rigBuilder.ui.RigBuilderTool("Tools/ExportBindPose.xml").show()
 
 The **Function Browser** scans a folder of Python files, discovers top-level functions, builds temporary RigBuilder controls from function signatures, and runs selected functions with user-provided arguments.
 
-- Folder scan + live filter
+- Folder scan + live filter (with clear-filter button)
 - Signature and docstring preview
-- Generated attribute UI from `inspect.signature`
+- Generated attribute UI from `inspect.signature` (uses `lineEditAndButton` for str/int/float)
 - Captured stdout/stderr log pane
 - Context actions to add function wrappers into RigBuilder
 
@@ -355,10 +391,15 @@ Open it from the main window: **Function Browser** button.
 
 RigBuilder reads **`RIG_BUILDER_DCC`**:
 
-- `maya` — default when the variable is missing
+- `maya` — default when the variable is unset (auto-detected via `import maya.cmds`)
 - `standalone` — used by `run.py`
 
-DCC-specific behavior is implemented in `ui.py`. You can support other hosts (e.g. Blender) by registering that host’s API and setting `RIG_BUILDER_DCC` accordingly.
+The **`dcc/`** package registers host-specific operations into **APIRegistry**:
+
+- `dcc/maya.py` — selection, undo chunks, current scene file, parent window
+- `dcc/standalone.py` — stub implementations returning `None` or empty values
+
+To support another host (e.g. Blender), add a `dcc/blender.py` that overrides the DCC stubs and register it from `dcc/__init__.py` based on `RIG_BUILDER_DCC`.
 
 ---
 
@@ -425,7 +466,6 @@ pytest test_core.py --cov=core --cov-report=term-missing
 
 Use **`modules/example.xml`** as a practical reference for:
 
-- Attribute templates
+- Attribute templates (`lineEditAndButton`)
 - Expressions and connections
 - Runtime API usage patterns
-
