@@ -57,9 +57,9 @@ From `requirements.txt`:
 
 ## 🚀 How to run
 
-### In Maya (default)
+### In Maya
 
-If `RIG_BUILDER_DCC` is not set, RigBuilder auto-detects Maya via `import maya.cmds`.
+DCC is auto-detected: if `maya.cmds` is already in `sys.modules`, RigBuilder uses the Maya backend.
 
 ```python
 import rigBuilder.ui
@@ -68,7 +68,7 @@ rigBuilder.ui.mainWindow.show()
 
 ### Standalone 🖥️
 
-`run.py` sets `RIG_BUILDER_DCC=standalone` before loading the UI.
+When no DCC modules are loaded (e.g. running outside Maya), RigBuilder runs in standalone mode. 
 
 ```bash
 python run.py
@@ -76,7 +76,7 @@ python run.py
 
 ---
 
-## ✨ The basics
+## 🧑‍🎓 The basics
 
 The main working element is a **module** 📦. A module is a container with **attributes** and executable **Python** 🐍 code.
 
@@ -304,7 +304,7 @@ Only the **default value** is pushed/pulled. Expressions are evaluated during **
 
 ---
 
-## 💾 In-memory shared data
+## ♨️ In-memory shared data
 
 Use **`module.glob`** for non-serialized runtime state:
 
@@ -389,17 +389,17 @@ Open it from the main window: **Function Browser** button.
 
 ## 🖥️ DCC adaptation
 
-RigBuilder reads **`RIG_BUILDER_DCC`**:
+DCC is **auto-detected** from already-loaded modules (no environment variable):
 
-- `maya` — default when the variable is unset (auto-detected via `import maya.cmds`)
-- `standalone` — used by `run.py`
+- `maya` — when `maya.cmds` is in `sys.modules` (e.g. running inside Maya)
+- `standalone` — otherwise; used when running `run.py` or outside any host
 
 The **`dcc/`** package registers host-specific operations into **APIRegistry**:
 
 - `dcc/maya.py` — selection, undo chunks, current scene file, parent window
 - `dcc/standalone.py` — stub implementations returning `None` or empty values
 
-To support another host (e.g. Blender), add a `dcc/blender.py` that overrides the DCC stubs and register it from `dcc/__init__.py` based on `RIG_BUILDER_DCC`.
+To support another host (e.g. Blender), add a `dcc/blender.py` that overrides the DCC stubs and extend `detectDcc()` in `dcc/__init__.py` to return the host name and register the new module.
 
 ---
 
