@@ -11,22 +11,21 @@
 
 ## 📂 Project structure
 
-Main files and folders:
-
 | Path | Role |
 | -- | -- |
 | `core.py` | Module/attribute model, XML load/save, APIRegistry, module resolution |
-| `ui.py` | Main RigBuilder window and authoring workflow |
 | `workspace.py` | Workspace save/load (module tree, layout, expanded state) |
 | `dcc/` | DCC abstraction: registers host-specific operations into APIRegistry |
 | `dcc/maya.py` | Maya implementations (selection, undo, scene file, parent window) |
 | `dcc/standalone.py` | Standalone stub implementations |
-| `functionBrowser.py` | Scan Python files, inspect functions, run with generated controls |
-| `apiBrowser.py` | Browse APIRegistry contents (names, types, signatures) |
-| `editor.py` | Embedded code editor |
+| `ui/` | UI components and main RigBuilder window |
+| `ui/functionBrowser.py` | Scan Python files, inspect functions, run with generated controls |
+| `ui/apiBrowser.py` | Browse APIRegistry contents (names, types, signatures) |
+| `ui/moduleHistoryBrowser.py` | Module history: git-backed history, HTML browser, and UI |
+| `ui/editor.py` | Embedded code editor |
+| `ui/utils.py` | UI helper functions |
 | `qt.py` | Compatibility shim for PySide2 / PySide6 |
 | `utils.py` | Utility helpers |
-| `ui_utils.py` | UI helper functions |
 | `run.py` | Standalone launcher |
 | `widgets/core.py` | Widget utility functions exposed to runtime API |
 | `widgets/ui.py` | Widget templates and base classes |
