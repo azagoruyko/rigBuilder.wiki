@@ -4,64 +4,31 @@
 
 ---
 
-## 📂 Project structure
+## 🚀 Installation
+Follow [this](https://github.com/azagoruyko/rigBuilder?tab=readme-ov-file#-quick-start) guide on the main page of the project.
 
-| Path | Role |
-| -- | -- |
-| `core.py` | Module/attribute model, XML load/save, APIRegistry, module resolution |
-| `workspace.py` | Workspace save/load (module tree, layout, expanded state) |
-| `client/` | Standalone client logic: connection manager, host executor, and UI bridge |
-| `server/` | Host-side code: ZMQ server and execution runner |
-| `server/hosts/` | Host adaptation: registers host-specific operations (Maya, Blender, Unreal, Houdini) |
-| `ui/` | UI components and main RigBuilder window |
-| `ui/editor.py` | Embedded code editor |
-| `qt.py` | Compatibility shim for PySide2 / PySide6 |
-| `run.py` | Standalone launcher |
-| `widgets/core.py` | Widget utility functions exposed to runtime API |
-| `widgets/ui.py` | Widget templates and base classes |
-| `modules/` | Default public modules folder (when no custom path is set) |
+---
+
+## 📂 Project structure
+| Component | Description |
+| :--- | :--- |
+| **core.py** | **Core Engine**: The fundamental API model for Modules and Attributes. This shared logic handles XML serialization, API registration, and value resolution, running across all layers: the Host application (DCC) and Client logic. |
+| **`client/`** | **Client Layer**: Manages the bridge between the UI and remote host applications. Handles connection management, host execution orchestration, and command routing. |
+| **`server/`** | **Server Layer**: Implements the ZMQ-based execution server and runner that lives inside the host application, enabling remote procedure calls and script execution. |
+| **`server/hosts/`** | **Host Adaptations**: Specialized integrations for DCCs (Maya, Blender, Unreal, Houdini), registering host-specific operations and adapting the server to each application's environment. |
+| **`ui/`** | **Visual Interface**: The primary user interface components and the main RigBuilder application window for project and workspace management. |
+| **`qt.py`** | **Qt Compatibility**: Minimal shim providing a unified interface for both PySide2 and PySide6 across different host environments. |
+| **`widgets/`** | **Runtime Utilities**: Widget utility functions and UI helper tools exposed to the module execution API for interactive runtime tasks. |
+| **`modules/`** | **Resource Library**: The default repository for public modules and reusable rig components (when no custom path is configured). |
+
 
 **User-specific data** (created under `~/rigBuilder/`):
 
-- `~/rigBuilder/private/` — private modules (testing layer before publishing to public)
+- `~/rigBuilder/modules/` — private modules (testing layer before publishing to public)
 - `~/rigBuilder/settings.json` — user settings (`vscode`, `publicModulesPath`, `hostPort`, etc.)
+- `~/rigBuilder/presets.json` — widgets presets
 - `~/rigBuilder/hosts.json` — host port configurations
 - `~/rigBuilder/workspace.xml` — workspace state (module tree, layout, expanded state)
-
----
-
-## 📋 Requirements
-
-- **Python** 3.9+
-- **Qt bindings:** PySide6 (used for the standalone UI)
-- **pyzmq:** For connectivity between Standalone and Hosts
-
-From `requirements.txt`:
-
-- `PySide6>=6.0.0`
-- `pyzmq>=24.0.0`
-- `markdown>=3.0.0`
-- `pytest>=7.0.0`
-
----
-
-## 🚀 How to run
-
-### 1. Launch Standalone 🖥️
-
-RigBuilder runs as a primary standalone application.
-
-```bash
-python run.py
-```
-
-### 2. Host Setup (Connectivity) 🔗
-
-To execute modules inside a **Host**, you must install **`pyzmq`** in your host's Python environment and start the RigBuilder server within the host.
-
-- **Maya**: `mayapy -m pip install pyzmq`
-- **Blender**: Install `pyzmq` via Blender's internal Python.
-- **Unreal Engine**: Enable "Python Editor Script Plugin" and install `pyzmq`.
 
 ---
 
@@ -214,21 +181,6 @@ Use **`module.glob`** for non-serialized runtime state. `glob` is **shared** for
 ## 💾 Workspace persistence
 
 The **workspace** (module tree, layout, expanded state) is saved and restored automatically by the standalone client.
-
----
-
-## 📋 Main UI menu
-
-| Item | Description |
-| -- | -- |
-| **File → New** | Insert a new module |
-| **File → Import** | Load module from XML |
-| **File → Save** | Save module preserving `uid` |
-| **File → Save as** | Save module with a new `uid` |
-| **Edit → Update** | Resolve/update selected module from references |
-| **Edit → Send to public** | Move private module to public path |
-| **Edit → Locate file** | Reveal source XML in file explorer |
-
 
 ---
 
