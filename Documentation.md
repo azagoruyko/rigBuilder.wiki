@@ -34,7 +34,7 @@ Follow [this](https://github.com/azagoruyko/rigBuilder?tab=readme-ov-file#-quick
 
 ## 🧑‍🎓 The basics
 
-The main working element is a **module** 📦. A module is a container with **attributes** and executable **Python** 🐍 code.
+The main working element is a **module**. A module is a container with **attributes** and executable **Python** code.
 
 Modules are **hierarchical**. During execution, they run sequentially from top to bottom, starting from the currently selected module.
 
@@ -133,7 +133,7 @@ RigBuilder module code is **regular Python** with extra `@` attribute shorthand:
 | `listBox_selected`, `listBox_setSelected` | ListBox helpers |
 | `comboBox_items`, `comboBox_setItems` | ComboBox helpers |
 
-Use the **API Browser** (from the main window) to see all available functions and their signatures.
+Use the **API Registry** to see all available functions and their signatures.
 
 ---
 
@@ -175,18 +175,6 @@ Expressions are evaluated during **pull** resolution on the client side.
 ## ♨️ In-memory shared data
 
 Use **`module.glob`** for non-serialized runtime state. `glob` is **shared** for all modules in the same runtime session (it exists on the **Host** side during module execution).
-
----
-
-## 💾 Workspace persistence
-
-The **workspace** (module tree, layout, expanded state) is saved and restored automatically by the standalone client.
-
----
-
-## 🔍 Function Browser
-
-Scans a folder of Python files, discovers functions, and runs them via the bridge.
 
 ---
 
