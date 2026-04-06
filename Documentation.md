@@ -5,11 +5,13 @@
 ---
 
 ## 🚀 Installation
+
 Follow [this](https://github.com/azagoruyko/rigBuilder?tab=readme-ov-file#-quick-start) guide on the main page of the project.
 
 ---
 
 ## 📂 Project structure
+
 | Component | Description |
 | :--- | :--- |
 | **core.py** | **Core Engine**: The fundamental API model for Modules and Attributes. This shared logic handles XML serialization, API registration, and value resolution, running across all layers: the Host application (DCC) and Client logic. |
@@ -19,13 +21,11 @@ Follow [this](https://github.com/azagoruyko/rigBuilder?tab=readme-ov-file#-quick
 | **`ui/`** | **Visual Interface**: The primary user interface components and the main RigBuilder application window for project and workspace management. |
 | **`qt.py`** | **Qt Compatibility**: Minimal shim providing a unified interface for both PySide2 and PySide6 across different host environments. |
 | **`widgets/`** | **Runtime Utilities**: Widget utility functions and UI helper tools exposed to the module execution API for interactive runtime tasks. |
-| **`modules/`** | **Resource Library**: The default repository for public modules and reusable rig components (when no custom path is configured). |
-
+| **`modules/`** | **Unified Resource Library**: The centralized repository for all rig components and modules. Features automatic discovery and Git-backed versioning. |
 
 **User-specific data** (created under `~/rigBuilder/`):
 
-- `~/rigBuilder/modules/` — private modules (testing layer before publishing to public)
-- `~/rigBuilder/settings.json` — user settings (`vscode`, `publicModulesPath`, `hostPort`, etc.)
+- `~/rigBuilder/settings.json` — user settings (`vscode`, `modulesPath`, `hostPort`, etc.)
 - `~/rigBuilder/presets.json` — widgets presets
 - `~/rigBuilder/hosts.json` — host port configurations
 - `~/rigBuilder/workspace.xml` — workspace state (module tree, layout, expanded state)
@@ -66,17 +66,13 @@ Examples:
 
 When saved, a module contains all of its children recursively. Each saved module has a unique **`uid`** used for reference resolving during load and update.
 
-**Why public and private?** Private modules act as a **testing layer** for refining and validating modules before publishing them to the public path. Having both paths lets you **build rigs and develop modules at the same time** without conflict. Private is checked first, so your overrides take effect while the rest of the pipeline still uses the public version.
+**Unified Module Library**: RigBuilder uses a single, unified library for all modules. This simplifies versioning and sharing by allowing you to track changes through the built-in, Git-backed history browser.
 
-**Resolve order** for referenced modules (default):
+**Resolve order** for referenced modules:
 
-1. Private path: `~/rigBuilder/private`
-2. Public path: configurable (see below); defaults to `modules/` in the RigBuilder installation when unset
-3. Embedded data from the current file
-
-**Public modules path:** Set via the module selector menu: **Set public modules folder...** (or **Clear public modules folder** to use the default). Stored in `~/rigBuilder/settings.json` as `publicModulesPath`.
-
-You can change resolve behavior in the module loading options in the UI.
+1. Configured Modules Path: Set via the module selector menu (stored in `~/rigBuilder/settings.json` as `modulesPath`).
+2. Default installation path: `modules/` in the RigBuilder root.
+3. Embedded data: Local structure from the current workspace file.
 
 > **Note:** Modules are identified by `uid`, not by file name. You can rename or move files as long as the `uid` is preserved.
 
@@ -84,7 +80,7 @@ You can change resolve behavior in the module loading options in the UI.
 
 ## 🔄 Module updates
 
-**Update** replaces a module’s structure with the one from its reference (by `uid`), so you get the latest version from private or public path. Your current **attribute values** for that module are kept when possible.
+**RigBuilder** automatically synchronizes modules and the UI tree with source files on disk. The application tracks changes to referenced modules and triggers a non-destructive reload to ensure your workspace always reflects the latest state of the library.
 
 ---
 
@@ -103,7 +99,6 @@ Attributes can be connected to parent, sibling, or nested module attributes.
 Expressions are evaluated at the time of value resolution on both the **client side** (standalone app) for UI responsiveness and the **host side** during module execution.
 
 ---
-
 
 ## 📝 Writing module code
 
@@ -191,9 +186,27 @@ The **`server/hosts/`** package registers host-specific operations into **APIReg
 
 ---
 
+## 🤖 Local AI Assistance
+
+RigBuilder integrates with **Ollama** to provide local AI assistance for:
+
+- **Auto-generating documentation**: Summarize module logic into clean Markdown.
+- **Refactoring code**: Rewrite or optimize module scripts with AI guidance.
+- **Commit message generation**: Automatically generate descriptive history logs based on changes.
+
+To use these features, ensure Ollama is installed and running on your system. The default AI model can be configured via the `ollamaModel` key in your `~/rigBuilder/settings.json` file.
+
+---
+
 ## ✏️ VSCode-based editing
 
 Use the **Edit in VSCode** button to edit module code externally. RigBuilder handles the synchronization between VSCode and the standalone application.
+
+---
+
+## 📝 Markdown Documentation
+
+All module documentation (the `doc` element) is now natively written and rendered using **Markdown**. This ensures your tool descriptions look modern and support rich formatting like tables, lists, and code blocks.
 
 ---
 
