@@ -1,4 +1,4 @@
-# RigBuilder 7.0.0
+# RigBuilder 8.0.0
 
 **RigBuilder** is a standalone application for managing scripts and complex hierarchies of scripts with connections and expressions. It connects to **Hosts** (Maya, Blender, Unreal Engine, Houdini, etc.) and executes modules inside, bringing the results back to the standalone UI.
 
